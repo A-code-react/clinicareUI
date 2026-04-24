@@ -1,205 +1,89 @@
-import { useState, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Layout from '../components/layout/Layout';
 import Button from '../components/common/Button';
 import Pagination from '../components/common/Pagination';
 import Invoice from '../components/billing/Invoice';
-import { Search, Download, Eye, Filter, Plus } from 'lucide-react';
+import CreateInvoice from '../components/billing/CreateInvoice';
+import { Search, Download, Eye, Filter, Plus, Loader, TrendingUp, TrendingDown } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { billingService } from '../services/billingService';
+import { useAuth } from '../context/AuthContext';
 
-const Billing = ({ userRole = 'admin' }) => {
+const Billing = () => {
+  const { user } = useAuth();
+  const userRole = user?.role;
+  const canCreateInvoice = ['admin', 'receptionist'].includes(userRole);
+  
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [showInvoice, setShowInvoice] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [loading, setLoading] = useState(true);
+  const [invoices, setInvoices] = useState([]);
+  const [stats, setStats] = useState({
+    totalRevenue: 0,
+    pendingAmount: 0,
+    thisMonthAmount: 0,
+    overdueAmount: 0,
+    revenueChange: 0,
+    pendingChange: 0,
+    overdueChange: 0,
+    isPositiveRevenue: true,
+    isPositivePending: true,
+    isPositiveOverdue: true
+  });
+  const [pagination, setPagination] = useState({
+    total: 0,
+    pages: 1,
+    page: 1,
+    limit: 10
+  });
 
-  // Comprehensive invoices data
-  const [invoices, setInvoices] = useState([
-    { 
-      id: 'INV-001', 
-      patient: 'John Doe', 
-      patientId: 'P001',
-      doctor: 'Dr. Sarah Smith',
-      date: '2024-01-15', 
-      time: '10:30 AM',
-      amount: 2500, 
-      status: 'paid',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Complete Blood Count', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Medicine - Paracetamol', quantity: 10, unitPrice: 15, total: 150 },
-        { description: 'X-Ray Chest', quantity: 1, unitPrice: 450, total: 450 }
-      ],
-      paymentMethod: 'Card',
-      paymentDate: '2024-01-15',
-      doctorSignature: 'Dr. Sarah Smith',
-      patientSignature: 'John Doe'
-    },
-    { 
-      id: 'INV-002', 
-      patient: 'Emma Wilson', 
-      patientId: 'P002',
-      doctor: 'Dr. Mike Johnson',
-      date: '2024-01-14', 
-      time: '11:00 AM',
-      amount: 1800, 
-      status: 'pending',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Lipid Profile', quantity: 1, unitPrice: 800, total: 800 },
-        { description: 'ECG', quantity: 1, unitPrice: 350, total: 350 }
-      ],
-      paymentMethod: '',
-      paymentDate: '',
-      doctorSignature: 'Dr. Mike Johnson',
-      patientSignature: ''
-    },
-    { 
-      id: 'INV-003', 
-      patient: 'Robert Brown', 
-      patientId: 'P003',
-      doctor: 'Dr. Lisa Brown',
-      date: '2024-01-13', 
-      time: '02:00 PM',
-      amount: 3200, 
-      status: 'paid',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Liver Function Test', quantity: 1, unitPrice: 600, total: 600 },
-        { description: 'Thyroid Profile', quantity: 1, unitPrice: 750, total: 750 },
-        { description: 'Vitamin D Test', quantity: 1, unitPrice: 1200, total: 1200 }
-      ],
-      paymentMethod: 'Cash',
-      paymentDate: '2024-01-13',
-      doctorSignature: 'Dr. Lisa Brown',
-      patientSignature: 'Robert Brown'
-    },
-    { 
-      id: 'INV-004', 
-      patient: 'Lisa Anderson', 
-      patientId: 'P004',
-      doctor: 'Dr. Sarah Smith',
-      date: '2024-01-12', 
-      time: '09:30 AM',
-      amount: 1500, 
-      status: 'overdue',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Urine Routine', quantity: 1, unitPrice: 250, total: 250 },
-        { description: 'Medicine - Antibiotics', quantity: 1, unitPrice: 750, total: 750 }
-      ],
-      paymentMethod: '',
-      paymentDate: '',
-      doctorSignature: 'Dr. Sarah Smith',
-      patientSignature: ''
-    },
-    { 
-      id: 'INV-005', 
-      patient: 'David Lee', 
-      patientId: 'P005',
-      doctor: 'Dr. Mike Johnson',
-      date: '2024-01-11', 
-      time: '03:00 PM',
-      amount: 4200, 
-      status: 'paid',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'MRI Brain', quantity: 1, unitPrice: 3500, total: 3500 },
-        { description: 'Medicine - Painkillers', quantity: 1, unitPrice: 200, total: 200 }
-      ],
-      paymentMethod: 'Insurance',
-      paymentDate: '2024-01-11',
-      doctorSignature: 'Dr. Mike Johnson',
-      patientSignature: 'David Lee'
-    },
-    { 
-      id: 'INV-006', 
-      patient: 'Maria Garcia', 
-      patientId: 'P006',
-      doctor: 'Dr. Lisa Brown',
-      date: '2024-01-10', 
-      time: '11:30 AM',
-      amount: 980, 
-      status: 'pending',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'Hemoglobin Test', quantity: 1, unitPrice: 150, total: 150 },
-        { description: 'Vitamin B12 Test', quantity: 1, unitPrice: 330, total: 330 }
-      ],
-      paymentMethod: '',
-      paymentDate: '',
-      doctorSignature: 'Dr. Lisa Brown',
-      patientSignature: ''
-    },
-    { 
-      id: 'INV-007', 
-      patient: 'James Wilson', 
-      patientId: 'P007',
-      doctor: 'Dr. Sarah Smith',
-      date: '2024-01-09', 
-      time: '10:00 AM',
-      amount: 5600, 
-      status: 'paid',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: '2D Echo', quantity: 1, unitPrice: 1800, total: 1800 },
-        { description: 'ECG', quantity: 1, unitPrice: 350, total: 350 },
-        { description: 'Stress Test', quantity: 1, unitPrice: 2950, total: 2950 }
-      ],
-      paymentMethod: 'Card',
-      paymentDate: '2024-01-09',
-      doctorSignature: 'Dr. Sarah Smith',
-      patientSignature: 'James Wilson'
-    },
-    { 
-      id: 'INV-008', 
-      patient: 'Patricia Brown', 
-      patientId: 'P008',
-      doctor: 'Dr. Mike Johnson',
-      date: '2024-01-08', 
-      time: '02:30 PM',
-      amount: 2100, 
-      status: 'overdue',
-      items: [
-        { description: 'Consultation Fee', quantity: 1, unitPrice: 500, total: 500 },
-        { description: 'KFT', quantity: 1, unitPrice: 550, total: 550 },
-        { description: 'Ultrasound Abdomen', quantity: 1, unitPrice: 1050, total: 1050 }
-      ],
-      paymentMethod: '',
-      paymentDate: '',
-      doctorSignature: 'Dr. Mike Johnson',
-      patientSignature: ''
+  // Fetch invoices from API
+  const fetchInvoices = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = {
+        page: currentPage,
+        limit: pageSize,
+        search: searchTerm || undefined,
+        status: filterStatus !== 'all' ? filterStatus : undefined
+      };
+      
+      const response = await billingService.getInvoices(params);
+      if (response.success) {
+        setInvoices(response.data);
+        setPagination(response.pagination);
+      }
+    } catch (error) {
+      console.error('Error fetching invoices:', error);
+      toast.error('Failed to load invoices');
+    } finally {
+      setLoading(false);
     }
-  ]);
+  }, [currentPage, pageSize, searchTerm, filterStatus]);
 
-  // Filter invoices
-  const filteredInvoices = useMemo(() => {
-    return invoices.filter(inv =>
-      (inv.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-       inv.patient.toLowerCase().includes(searchTerm.toLowerCase())) &&
-      (filterStatus === 'all' || inv.status === filterStatus)
-    );
-  }, [invoices, searchTerm, filterStatus]);
-
-  // Pagination
-  const totalItems = filteredInvoices.length;
-  const totalPages = Math.ceil(totalItems / pageSize);
-  const startIndex = (currentPage - 1) * pageSize;
-  const paginatedInvoices = filteredInvoices.slice(startIndex, startIndex + pageSize);
-
-  // Summary calculations
-  const summary = {
-    totalRevenue: invoices.reduce((sum, inv) => sum + inv.amount, 0),
-    pendingAmount: invoices.filter(inv => inv.status === 'pending').reduce((sum, inv) => sum + inv.amount, 0),
-    thisMonthAmount: invoices.filter(inv => {
-      const invDate = new Date(inv.date);
-      const now = new Date();
-      return invDate.getMonth() === now.getMonth() && invDate.getFullYear() === now.getFullYear();
-    }).reduce((sum, inv) => sum + inv.amount, 0),
-    overdueAmount: invoices.filter(inv => inv.status === 'overdue').reduce((sum, inv) => sum + inv.amount, 0),
+  // Fetch billing stats
+  const fetchStats = async () => {
+    try {
+      const response = await billingService.getStats();
+      if (response.success) {
+        setStats(response.data);
+      }
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
   };
 
+  useEffect(() => {
+    fetchInvoices();
+    fetchStats();
+  }, [fetchInvoices]);
+
+  // Reset to page 1 when filters change
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
     setCurrentPage(1);
@@ -215,18 +99,26 @@ const Billing = ({ userRole = 'admin' }) => {
     setShowInvoice(true);
   };
 
-  const handleDownloadInvoice = (invoice) => {
-    // In real app, this would generate PDF
-    toast.success(`Downloading ${invoice.id}`);
-    console.log('Downloading invoice:', invoice);
+  const handlePayNow = async (invoiceId) => {
+    try {
+      const response = await billingService.processPayment(invoiceId, { paymentMethod: 'card' });
+      if (response.success) {
+        toast.success('Payment processed successfully');
+        fetchInvoices();
+        fetchStats();
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Payment failed');
+    }
   };
 
-  const handlePayNow = (invoiceId) => {
-    toast.success(`Processing payment for ${invoiceId}`);
-    // Update invoice status after payment
-    setInvoices(invoices.map(inv => 
-      inv.id === invoiceId ? { ...inv, status: 'paid', paymentDate: new Date().toISOString().split('T')[0] } : inv
-    ));
+  const handleInvoiceUpdate = (updatedInvoice) => {
+    setInvoices(prevInvoices => 
+      prevInvoices.map(inv => 
+        inv._id === updatedInvoice._id ? updatedInvoice : inv
+      )
+    );
+    fetchStats();
   };
 
   const getStatusBadge = (status) => {
@@ -235,11 +127,25 @@ const Billing = ({ userRole = 'admin' }) => {
       pending: 'bg-yellow-100 text-yellow-700',
       overdue: 'bg-red-100 text-red-700',
     };
-    return <span className={`px-2 py-1 rounded-full text-xs font-medium ${badges[status]}`}>{status}</span>;
+    return <span className={`px-2 py-1 rounded-full text-xs font-medium ${badges[status] || badges.pending}`}>{status}</span>;
+  };
+
+  // Helper function to render percentage change
+  const renderPercentageChange = (change, isPositive) => {
+    const isGood = (isPositive && change >= 0) || (!isPositive && change <= 0);
+    const colorClass = isGood ? 'text-green-600' : 'text-red-600';
+    const icon = change >= 0 ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />;
+    const sign = change > 0 ? '+' : '';
+    
+    return (
+      <p className={`text-xs ${colorClass} mt-1 flex items-center gap-1`}>
+        {icon} {sign}{change}% from last month
+      </p>
+    );
   };
 
   return (
-    <Layout userRole={userRole}>
+    <Layout>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex justify-between items-center">
@@ -247,37 +153,47 @@ const Billing = ({ userRole = 'admin' }) => {
             <h1 className="text-2xl font-bold text-gray-800">Billing & Payments</h1>
             <p className="text-gray-500 mt-1">Manage invoices and payments</p>
           </div>
-          <Button icon={<Plus className="w-4 h-4" />}>
-            New Invoice
-          </Button>
+          {canCreateInvoice && (
+            <Button icon={<Plus className="w-4 h-4" />} onClick={() => setShowCreateModal(true)}>
+              New Invoice
+            </Button>
+          )}
         </div>
 
-        {/* Summary Cards */}
+        {/* Summary Cards with Dynamic Percentages */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div className="card">
+          {/* Total Revenue Card */}
+          <div className="bg-white rounded-xl shadow-sm border p-6">
             <p className="text-sm text-gray-500">Total Revenue</p>
-            <p className="text-2xl font-bold">₹{summary.totalRevenue.toLocaleString()}</p>
-            <p className="text-xs text-green-600 mt-1">+18% from last month</p>
+            <p className="text-2xl font-bold">₹{stats.totalRevenue.toLocaleString()}</p>
+            {renderPercentageChange(stats.revenueChange, true)}
           </div>
-          <div className="card">
+
+          {/* Pending Payments Card */}
+          <div className="bg-white rounded-xl shadow-sm border p-6">
             <p className="text-sm text-gray-500">Pending Payments</p>
-            <p className="text-2xl font-bold">₹{summary.pendingAmount.toLocaleString()}</p>
-            <p className="text-xs text-yellow-600 mt-1">{invoices.filter(i => i.status === 'pending').length} invoices pending</p>
+            <p className="text-2xl font-bold">₹{stats.pendingAmount.toLocaleString()}</p>
+            {renderPercentageChange(stats.pendingChange, false)}
           </div>
-          <div className="card">
+
+          {/* This Month Card */}
+          <div className="bg-white rounded-xl shadow-sm border p-6">
             <p className="text-sm text-gray-500">This Month</p>
-            <p className="text-2xl font-bold">₹{summary.thisMonthAmount.toLocaleString()}</p>
-            <p className="text-xs text-green-600 mt-1">+5% from target</p>
+            <p className="text-2xl font-bold">₹{stats.thisMonthAmount.toLocaleString()}</p>
+            <p className="text-xs text-gray-500 mt-1">Current month revenue</p>
           </div>
-          <div className="card">
+
+          {/* Overdue Card */}
+          <div className="bg-white rounded-xl shadow-sm border p-6">
             <p className="text-sm text-gray-500">Overdue</p>
-            <p className="text-2xl font-bold">₹{summary.overdueAmount.toLocaleString()}</p>
-            <p className="text-xs text-red-600 mt-1">{invoices.filter(i => i.status === 'overdue').length} invoice overdue</p>
+            <p className="text-2xl font-bold">₹{stats.overdueAmount.toLocaleString()}</p>
+            {renderPercentageChange(stats.overdueChange, false)}
           </div>
         </div>
 
+        {/* Rest of your Billing component remains the same... */}
         {/* Filters */}
-        <div className="card">
+        <div className="bg-white rounded-xl shadow-sm border p-4">
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-[200px]">
               <div className="relative">
@@ -287,14 +203,14 @@ const Billing = ({ userRole = 'admin' }) => {
                   placeholder="Search by invoice ID or patient name..."
                   value={searchTerm}
                   onChange={handleSearchChange}
-                  className="input pl-10"
+                  className="w-full pl-10 pr-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
             </div>
             <select
               value={filterStatus}
               onChange={handleStatusChange}
-              className="input w-auto"
+              className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
             >
               <option value="all">All Status</option>
               <option value="paid">Paid</option>
@@ -304,74 +220,76 @@ const Billing = ({ userRole = 'admin' }) => {
           </div>
         </div>
 
+        {/* Loading State */}
+        {loading && (
+          <div className="flex justify-center py-12">
+            <Loader className="w-8 h-8 animate-spin text-primary-600" />
+          </div>
+        )}
+
         {/* Invoices Table */}
-        <div className="card overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Invoice ID</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Patient</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Doctor</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Date</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Amount</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Status</th>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {paginatedInvoices.map((invoice) => (
-                <tr key={invoice.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium">{invoice.id}</td>
-                  <td className="px-4 py-3 text-sm">{invoice.patient}</td>
-                  <td className="px-4 py-3 text-sm">{invoice.doctor}</td>
-                  <td className="px-4 py-3 text-sm">{invoice.date}</td>
-                  <td className="px-4 py-3 text-sm font-medium">₹{invoice.amount.toLocaleString()}</td>
-                  <td className="px-4 py-3">{getStatusBadge(invoice.status)}</td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleViewInvoice(invoice)}
-                        className="p-1 hover:bg-gray-100 rounded"
-                        title="View Invoice"
-                      >
-                        <Eye className="w-4 h-4 text-blue-500" />
-                      </button>
-                      <button
-                        onClick={() => handleDownloadInvoice(invoice)}
-                        className="p-1 hover:bg-gray-100 rounded"
-                        title="Download PDF"
-                      >
-                        <Download className="w-4 h-4 text-green-500" />
-                      </button>
-                      {invoice.status !== 'paid' && (
-                        <Button 
-                          size="sm" 
-                          className="text-xs" 
-                          onClick={() => handlePayNow(invoice.id)}
-                        >
-                          Pay Now
-                        </Button>
-                      )}
-                    </div>
-                  </td>
+        {!loading && (
+          <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Invoice ID</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Doctor</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y">
+                {invoices.map((invoice) => (
+                  <tr key={invoice._id} className="hover:bg-gray-50">
+                    <td className="px-4 py-3 text-sm font-medium">{invoice.invoiceNumber}</td>
+                    <td className="px-4 py-3 text-sm">{invoice.patientName}</td>
+                    <td className="px-4 py-3 text-sm">{invoice.doctorName}</td>
+                    <td className="px-4 py-3 text-sm">{new Date(invoice.invoiceDate).toLocaleDateString()}</td>
+                    <td className="px-4 py-3 text-sm font-medium">₹{invoice.total.toLocaleString()}</td>
+                    <td className="px-4 py-3">{getStatusBadge(invoice.status)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => handleViewInvoice(invoice)}
+                          className="p-1 hover:bg-gray-100 rounded"
+                          title="View Invoice"
+                        >
+                          <Eye className="w-4 h-4 text-blue-500" />
+                        </button>
+                        {invoice.status !== 'paid' && canCreateInvoice && (
+                          <Button 
+                            size="sm" 
+                            className="text-xs" 
+                            onClick={() => handlePayNow(invoice._id)}
+                          >
+                            Pay Now
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Pagination */}
-        {totalItems > 0 && (
+        {!loading && invoices.length > 0 && (
           <Pagination
             currentPage={currentPage}
-            totalPages={totalPages}
+            totalPages={pagination.pages || 1}
             onPageChange={setCurrentPage}
             pageSize={pageSize}
             onPageSizeChange={(newSize) => {
               setPageSize(newSize);
               setCurrentPage(1);
             }}
-            totalItems={totalItems}
+            totalItems={pagination.total || 0}
             showPageSize={true}
             pageSizeOptions={[5, 10, 25, 50]}
             showFirstLast={true}
@@ -380,20 +298,37 @@ const Billing = ({ userRole = 'admin' }) => {
         )}
 
         {/* No results */}
-        {filteredInvoices.length === 0 && (
+        {!loading && invoices.length === 0 && (
           <div className="text-center py-12">
             <Download className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-gray-600">No invoices found</h3>
             <p className="text-gray-400 mt-1">Try adjusting your search or create a new invoice</p>
+            {canCreateInvoice && (
+              <Button className="mt-4" onClick={() => setShowCreateModal(true)}>
+                Create First Invoice
+              </Button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Invoice Modal */}
+      {/* Create Invoice Modal */}
+      {showCreateModal && (
+        <CreateInvoice
+          onClose={() => setShowCreateModal(false)}
+          onSuccess={() => {
+            fetchInvoices();
+            fetchStats();
+          }}
+        />
+      )}
+
+      {/* Invoice View Modal */}
       {showInvoice && selectedInvoice && (
         <Invoice 
           invoice={selectedInvoice} 
-          onClose={() => setShowInvoice(false)} 
+          onClose={() => setShowInvoice(false)}
+          onUpdate={handleInvoiceUpdate}
         />
       )}
     </Layout>

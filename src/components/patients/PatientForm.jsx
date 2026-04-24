@@ -1,193 +1,189 @@
 import { useState } from 'react';
-import { User, Mail, Phone, Calendar, MapPin, Heart, AlertCircle } from 'lucide-react';
-import Button from '../common/Button';
+import { patientService } from '../../services/patientService';
 
 const PatientForm = ({ patient, onSuccess, onCancel }) => {
-  const [formData, setFormData] = useState(patient || {
-    name: '',
-    email: '',
-    phone: '',
-    dob: '',
-    age: '',
-    gender: '',
-    bloodGroup: '',
-    address: '',
-    emergencyContact: '',
-    allergies: '',
-    medicalHistory: '',
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: patient?.name || '',
+    email: patient?.email || '',
+    phone: patient?.phone || '',
+    age: patient?.age || '',
+    gender: patient?.gender || '',
+    bloodGroup: patient?.bloodGroup || '',
+    address: {
+      street: patient?.address?.street || '',
+      city: patient?.address?.city || '',
+      state: patient?.address?.state || '',
+      pincode: patient?.address?.pincode || '',
+      country: patient?.address?.country || 'India'
+    },
+    status: patient?.status || 'active'
   });
 
-  const handleSubmit = (e) => {
+  const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('Patient Data:', formData);
-    onSuccess();
+    setLoading(true);
+    
+    try {
+      if (patient) {
+        await patientService.update(patient._id, formData);
+      } else {
+        await patientService.create(formData);
+      }
+      onSuccess();
+    } catch (error) {
+      console.error('Error saving patient:', error);
+      alert(error.response?.data?.message || 'Failed to save patient');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Basic Information */}
-      <div>
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <User className="w-5 h-5 text-primary-600" />
-          Basic Information
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 md:col-span-1">
-            <label className="label">Full Name *</label>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+          <input
+            type="text"
+            required
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.name}
+            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input
+            type="email"
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
+          <input
+            type="tel"
+            required
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.phone}
+            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Age</label>
+          <input
+            type="number"
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.age}
+            onChange={(e) => setFormData({ ...formData, age: e.target.value })}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+          <select
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.gender}
+            onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+          >
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+          <select
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.bloodGroup}
+            onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
+          >
+            <option value="">Select</option>
+            {bloodGroups.map(bg => (
+              <option key={bg} value={bg}>{bg}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+          <input
+            type="text"
+            placeholder="Street"
+            className="w-full px-3 py-2 border rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.address.street}
+            onChange={(e) => setFormData({ ...formData, address: { ...formData.address, street: e.target.value } })}
+          />
+          <div className="grid grid-cols-2 gap-2">
             <input
               type="text"
-              required
-              className="input"
-              placeholder="Enter full name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              placeholder="City"
+              className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              value={formData.address.city}
+              onChange={(e) => setFormData({ ...formData, address: { ...formData.address, city: e.target.value } })}
             />
-          </div>
-          <div>
-            <label className="label">Date of Birth *</label>
-            <input
-              type="date"
-              required
-              className="input"
-              value={formData.dob}
-              onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="label">Age</label>
-            <input
-              type="number"
-              className="input"
-              placeholder="Auto-calculated"
-              readOnly
-              value={formData.age}
-            />
-          </div>
-          <div>
-            <label className="label">Gender *</label>
-            <select
-              required
-              className="input"
-              value={formData.gender}
-              onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-            >
-              <option value="">Select</option>
-              <option>Male</option>
-              <option>Female</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div>
-            <label className="label">Blood Group</label>
-            <select
-              className="input"
-              value={formData.bloodGroup}
-              onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-            >
-              <option value="">Select</option>
-              <option>A+</option>
-              <option>A-</option>
-              <option>B+</option>
-              <option>B-</option>
-              <option>O+</option>
-              <option>O-</option>
-              <option>AB+</option>
-              <option>AB-</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Contact Information */}
-      <div>
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Mail className="w-5 h-5 text-primary-600" />
-          Contact Information
-        </h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 md:col-span-1">
-            <label className="label">Email *</label>
-            <input
-              type="email"
-              required
-              className="input"
-              placeholder="patient@example.com"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="label">Phone Number *</label>
-            <input
-              type="tel"
-              required
-              className="input"
-              placeholder="+91 98765 43210"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-            />
-          </div>
-          <div className="col-span-2">
-            <label className="label">Address</label>
-            <textarea
-              className="input"
-              rows="2"
-              placeholder="Enter complete address"
-              value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-            />
-          </div>
-          <div className="col-span-2">
-            <label className="label">Emergency Contact</label>
             <input
               type="text"
-              className="input"
-              placeholder="Name and phone number"
-              value={formData.emergencyContact}
-              onChange={(e) => setFormData({ ...formData, emergencyContact: e.target.value })}
+              placeholder="State"
+              className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              value={formData.address.state}
+              onChange={(e) => setFormData({ ...formData, address: { ...formData.address, state: e.target.value } })}
+            />
+            <input
+              type="text"
+              placeholder="Pincode"
+              className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              value={formData.address.pincode}
+              onChange={(e) => setFormData({ ...formData, address: { ...formData.address, pincode: e.target.value } })}
+            />
+            <input
+              type="text"
+              placeholder="Country"
+              className="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              value={formData.address.country}
+              onChange={(e) => setFormData({ ...formData, address: { ...formData.address, country: e.target.value } })}
             />
           </div>
         </div>
-      </div>
 
-      {/* Medical Information */}
-      <div>
-        <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
-          <Heart className="w-5 h-5 text-primary-600" />
-          Medical Information
-        </h3>
-        <div className="space-y-4">
-          <div>
-            <label className="label">Allergies</label>
-            <textarea
-              className="input"
-              rows="2"
-              placeholder="List any allergies (medications, food, etc.)"
-              value={formData.allergies}
-              onChange={(e) => setFormData({ ...formData, allergies: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="label">Medical History</label>
-            <textarea
-              className="input"
-              rows="3"
-              placeholder="Previous surgeries, chronic conditions, etc."
-              value={formData.medicalHistory}
-              onChange={(e) => setFormData({ ...formData, medicalHistory: e.target.value })}
-            />
-          </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+          <select
+            className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            value={formData.status}
+            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+          >
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="admitted">Admitted</option>
+          </select>
         </div>
       </div>
 
-      {/* Form Actions */}
-      <div className="flex justify-end gap-3 pt-4 border-t">
-        <Button variant="outline" type="button" onClick={onCancel}>
+      <div className="flex justify-end gap-3 pt-4">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="px-4 py-2 border rounded-lg hover:bg-gray-50 transition-colors"
+        >
           Cancel
-        </Button>
-        <Button type="submit">
-          {patient ? 'Update Patient' : 'Register Patient'}
-        </Button>
+        </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
+        >
+          {loading ? 'Saving...' : (patient ? 'Update Patient' : 'Add Patient')}
+        </button>
       </div>
     </form>
   );
