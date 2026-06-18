@@ -77,9 +77,7 @@ const NotificationBell = () => {
       ];
       setNotifications(mockNotifications);
       setUnreadCount(mockNotifications.filter(n => !n.read).length);
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    }
+    } catch (error) { }
   };
 
   const markAsRead = async (id) => {

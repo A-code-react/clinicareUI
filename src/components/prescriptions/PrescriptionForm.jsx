@@ -36,9 +36,7 @@ const PrescriptionForm = ({ prescription, onSuccess, onCancel }) => {
         ]);
         if (patientsRes.success) setPatients(patientsRes.data);
         if (doctorsRes.success) setDoctors(doctorsRes.data);
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      }
+      } catch (error) { }
     };
     fetchData();
   }, []);
@@ -49,9 +47,7 @@ const PrescriptionForm = ({ prescription, onSuccess, onCancel }) => {
         try {
           const response = await appointmentService.getAll({ patientId: formData.patientId, limit: 50 });
           if (response.success) setAppointments(response.data);
-        } catch (error) {
-          console.error('Error fetching appointments:', error);
-        }
+        } catch (error) { }
       }
     };
     fetchAppointments();
@@ -114,9 +110,7 @@ const PrescriptionForm = ({ prescription, onSuccess, onCancel }) => {
         await prescriptionService.create(formData);
       }
       onSuccess();
-    } catch (error) {
-      console.error('Error saving prescription:', error);
-    } finally {
+    } catch (error) { } finally {
       setLoading(false);
     }
   };

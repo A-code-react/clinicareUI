@@ -114,9 +114,7 @@ const Settings = () => {
           setUsers(usersResponse.data);
         }
       }
-    } catch (error) {
-      console.error('Error loading settings:', error);
-      toast.error('Failed to load settings');
+    } catch (error) { toast.error('Failed to load settings');
     } finally {
       setPageLoading(false);
     }

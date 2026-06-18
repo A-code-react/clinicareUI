@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Search, UserPlus, Filter, Users, Edit, Trash2, Eye, X, Layout, Loader } from 'lucide-react';
-import toast from 'react-hot-toast';
+import toast from 'react-hot-toast'; 
 import { patientService } from '../services/patientService';
 import PatientForm from '../components/patients/PatientForm';
 import PatientProfile from '../components/patients/PatientProfile';
@@ -42,9 +42,7 @@ const Patients = () => {
         setTotalPages(response.pagination?.pages || 1);
         setTotalPatients(response.pagination?.total || 0);
       }
-    } catch (error) {
-      console.error('Error fetching patients:', error);
-      toast.error('Failed to load patients');
+    } catch (error) { toast.error('Failed to load patients');
     } finally {
       setLoading(false);
     }
@@ -57,9 +55,7 @@ const Patients = () => {
       if (response.success) {
         setStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+    } catch (error) { }
   };
 
   useEffect(() => {
@@ -131,12 +127,7 @@ const Patients = () => {
 
   return (
     <div>
-            <Layout>
-        <div className="flex items-center justify-center h-96">
-          <Loader className="w-8 h-8 animate-spin text-primary-600" />
-        </div>
-      </Layout>
-      {/* Header */}
+          {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Patients</h1>

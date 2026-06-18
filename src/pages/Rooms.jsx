@@ -78,9 +78,7 @@ const Rooms = ({ userRole = 'admin' }) => {
         setRooms(response.data);
         setPagination(response.pagination);
       }
-    } catch (error) {
-      console.error('Error fetching rooms:', error);
-      toast.error('Failed to load rooms');
+    } catch (error) { toast.error('Failed to load rooms');
     } finally {
       setLoading(false);
     }
@@ -93,9 +91,7 @@ const Rooms = ({ userRole = 'admin' }) => {
       if (response.success) {
         setStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+    } catch (error) { }
   };
 
   // Fetch patients for assignment dropdown
@@ -105,9 +101,7 @@ const Rooms = ({ userRole = 'admin' }) => {
       if (response.success) {
         setPatients(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching patients:', error);
-    }
+    } catch (error) { }
   };
 
   useEffect(() => {
@@ -152,12 +146,9 @@ const handleAddRoom = async () => {
       floor: parseInt(addForm.floor),
       pricePerDay: parseInt(addForm.pricePerDay),
       amenities: amenitiesOptions[addForm.type] || [],
-    };
-
-    console.log('Sending room data:', roomData); // Debug log
+    }; // Debug log
     
-    const response = await roomService.create(roomData);
-    console.log('Response:', response); // Debug log
+    const response = await roomService.create(roomData); // Debug log
     
     if (response.success) {
       toast.success(`Room ${addForm.roomNumber} created successfully`);
@@ -175,12 +166,7 @@ const handleAddRoom = async () => {
       toast.error(response.message || 'Failed to create room');
     }
   } catch (error) {
-    // ✅ This is where the error should be caught
-    console.error('Add room error - Full error object:', error);
-    console.error('Error response:', error.response);
-    console.error('Error data:', error.response?.data);
-    
-    // Extract error message from response
+    // ✅ This is where the error should be caught   // Extract error message from response
     const errorMessage = error.response?.data?.message || error.message || 'Failed to create room';
     toast.error(errorMessage);
   }
@@ -302,9 +288,7 @@ const handleAddRoom = async () => {
         }
       }
       return null;
-    } catch (error) {
-      console.error('Error checking patient assignment:', error);
-      return null;
+    } catch (error) { return null;
     }
   };
 
@@ -342,9 +326,7 @@ const handleAddRoom = async () => {
         fetchRooms();
         fetchStats();
       }
-    } catch (error) {
-      console.error('Assign error:', error);
-      toast.error(error.response?.data?.message || 'Failed to assign patient');
+    } catch (error) { toast.error(error.response?.data?.message || 'Failed to assign patient');
     }
   };
 

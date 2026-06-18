@@ -42,9 +42,7 @@ const GlobalSearch = () => {
         
         setResults(combined.slice(0, 10));
         setShowDropdown(true);
-      } catch (error) {
-        console.error('Search error:', error);
-      } finally {
+      } catch (error) { } finally {
         setLoading(false);
       }
     };

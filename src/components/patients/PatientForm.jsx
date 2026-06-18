@@ -33,9 +33,7 @@ const PatientForm = ({ patient, onSuccess, onCancel }) => {
         await patientService.create(formData);
       }
       onSuccess();
-    } catch (error) {
-      console.error('Error saving patient:', error);
-      alert(error.response?.data?.message || 'Failed to save patient');
+    } catch (error) { alert(error.response?.data?.message || 'Failed to save patient');
     } finally {
       setLoading(false);
     }

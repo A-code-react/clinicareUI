@@ -43,9 +43,7 @@ const CreateInvoice = ({ onClose, onSuccess }) => {
       if (response.success) {
         setPatients(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching patients:', error);
-      toast.error('Failed to load patients');
+    } catch (error) { toast.error('Failed to load patients');
     } finally {
       setLoadingPatients(false);
     }
@@ -59,9 +57,7 @@ const CreateInvoice = ({ onClose, onSuccess }) => {
       if (response.success) {
         setDoctors(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching doctors:', error);
-      toast.error('Failed to load doctors');
+    } catch (error) { toast.error('Failed to load doctors');
     } finally {
       setLoadingDoctors(false);
     }
@@ -84,9 +80,7 @@ const CreateInvoice = ({ onClose, onSuccess }) => {
       if (response.success) {
         setAppointments(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-    } finally {
+    } catch (error) { } finally {
       setLoadingAppointments(false);
     }
   };
@@ -225,10 +219,7 @@ const CreateInvoice = ({ onClose, onSuccess }) => {
         if (onSuccess) onSuccess(response.data);
         onClose();
       }
-    } catch (error) {
-      console.error('Error creating invoice:', error);
-      
-      // Handle different error types
+    } catch (error) { // Handle different error types
       if (error.response?.status === 403) {
         toast.error('You do not have permission to create invoices');
       } else if (error.response?.status === 404) {

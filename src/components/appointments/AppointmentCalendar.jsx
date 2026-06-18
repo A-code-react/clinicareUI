@@ -25,9 +25,7 @@ const AppointmentCalendar = () => {
       if (response.success) {
         setSelectedDateAppointments(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-    } finally {
+    } catch (error) { } finally {
       setLoading(false);
     }
   };

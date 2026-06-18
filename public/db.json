@@ -1,0 +1,73 @@
+{
+  "demoCredentials": [
+    {
+      "id": 1,
+      "role": "Admin",
+      "email": "admin@clinicare.com",
+      "password": "admin123",
+      "name": "Admin User",
+      "permissions": ["all"]
+    },
+    {
+      "id": 2,
+      "role": "Doctor",
+      "email": "doctor@clinicare.com",
+      "password": "doctor123",
+      "name": "Dr. John Smith",
+      "specialization": "General Physician",
+      "permissions": ["appointments", "prescriptions", "patients", "reports"]
+    },
+    {
+      "id": 3,
+      "role": "Receptionist",
+      "email": "receptionist@clinicare.com",
+      "password": "receptionist123",
+      "name": "Sarah Johnson",
+      "permissions": ["appointments", "patients", "billing", "rooms"]
+    },
+    {
+      "id": 4,
+      "role": "Lab Technician",
+      "email": "lab@clinicare.com",
+      "password": "lab123",
+      "name": "Mike Davis",
+      "permissions": ["lab-tests", "reports"]
+    },
+    {
+      "id": 5,
+      "role": "Nurse",
+      "email": "nurse@clinicare.com",
+      "password": "nurse123",
+      "name": "Emma Wilson",
+      "permissions": ["appointments", "patients", "rooms", "prescriptions"]
+    }
+  ],
+  "stats": {
+    "totalPatients": 1245,
+    "totalAppointments": 384,
+    "totalDoctors": 15,
+    "totalRooms": 25,
+    "pendingPayments": 48750,
+    "totalRevenue": 125430
+  },
+  "recentActivity": [
+    {
+      "id": 1,
+      "type": "appointment",
+      "description": "New appointment booked - John Doe with Dr. Smith",
+      "timestamp": "2024-06-18T10:30:00Z"
+    },
+    {
+      "id": 2,
+      "type": "payment",
+      "description": "Payment received from Jane Williams",
+      "timestamp": "2024-06-18T09:15:00Z"
+    },
+    {
+      "id": 3,
+      "type": "patient",
+      "description": "New patient registered - Robert Brown",
+      "timestamp": "2024-06-18T08:45:00Z"
+    }
+  ]
+}

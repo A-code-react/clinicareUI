@@ -58,9 +58,7 @@ const Billing = () => {
         setInvoices(response.data);
         setPagination(response.pagination);
       }
-    } catch (error) {
-      console.error('Error fetching invoices:', error);
-      toast.error('Failed to load invoices');
+    } catch (error) { toast.error('Failed to load invoices');
     } finally {
       setLoading(false);
     }
@@ -73,9 +71,7 @@ const Billing = () => {
       if (response.success) {
         setStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+    } catch (error) { }
   };
 
   useEffect(() => {

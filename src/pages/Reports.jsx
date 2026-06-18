@@ -29,9 +29,7 @@ const Reports = ({ userRole = 'admin' }) => {
       if (response.success) {
         setDashboardStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching dashboard stats:', error);
-      toast.error('Failed to load dashboard data');
+    } catch (error) { toast.error('Failed to load dashboard data');
     }
   };
 
@@ -45,9 +43,7 @@ const Reports = ({ userRole = 'admin' }) => {
       if (response.success) {
         setRevenueData(response.data.revenueData);
       }
-    } catch (error) {
-      console.error('Error fetching revenue data:', error);
-      toast.error('Failed to load revenue data');
+    } catch (error) { toast.error('Failed to load revenue data');
     } finally {
       setLoading(false);
     }
@@ -62,9 +58,7 @@ const Reports = ({ userRole = 'admin' }) => {
       if (response.success) {
         setTopServices(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching top services:', error);
-    }
+    } catch (error) { }
   };
 
   const handleDateRangeChange = async () => {

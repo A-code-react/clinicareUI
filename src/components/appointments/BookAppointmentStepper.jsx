@@ -38,9 +38,7 @@ const BookAppointmentStepper = ({ onSuccess }) => {
         if (response.success) {
           setPatients(response.data);
         }
-      } catch (error) {
-        console.error('Error fetching patients:', error);
-        toast.error('Failed to load patients');
+      } catch (error) { toast.error('Failed to load patients');
       }
     };
     fetchPatients();
@@ -54,9 +52,7 @@ const BookAppointmentStepper = ({ onSuccess }) => {
         if (response.success) {
           setDoctors(response.data);
         }
-      } catch (error) {
-        console.error('Error fetching doctors:', error);
-        toast.error('Failed to load doctors');
+      } catch (error) { toast.error('Failed to load doctors');
       }
     };
     fetchDoctors();
@@ -72,9 +68,7 @@ const BookAppointmentStepper = ({ onSuccess }) => {
           if (response.success) {
             setAvailableSlots(response.data.availableSlots || []);
           }
-        } catch (error) {
-          console.error('Error fetching slots:', error);
-        } finally {
+        } catch (error) { } finally {
           setLoading(false);
         }
       }

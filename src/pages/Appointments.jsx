@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Calendar as CalendarIcon, List, Plus, Search, Filter, ChevronLeft, ChevronRight, X, Trash2, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Layout from '../components/layout/Layout';
 import { appointmentService } from '../services/appointmentService';
 import BookAppointmentStepper from '../components/appointments/BookAppointmentStepper';
 
@@ -53,9 +54,7 @@ const Appointments = () => {
         setTotalPages(response.pagination?.pages || 1);
         setTotalAppointments(response.pagination?.total || 0);
       }
-    } catch (error) {
-      console.error('Error fetching appointments:', error);
-      toast.error('Failed to load appointments');
+    } catch (error) { toast.error('Failed to load appointments');
     } finally {
       setLoading(false);
     }
@@ -68,9 +67,7 @@ const Appointments = () => {
       if (response.success) {
         setStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+    } catch (error) { }
   };
 
   // Fetch all appointments for calendar view
@@ -90,9 +87,7 @@ const Appointments = () => {
       if (response.success) {
         setCalendarAppointments(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching calendar appointments:', error);
-    } finally {
+    } catch (error) { } finally {
       setLoadingCalendar(false);
     }
   }, [currentMonth]);
@@ -244,8 +239,9 @@ const Appointments = () => {
   const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   return (
-    <div>
-      {/* Header */}
+   
+      <div>
+        {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Appointments</h1>
@@ -648,7 +644,7 @@ const Appointments = () => {
           </div>
         </div>
       )}
-    </div>
+      </div> 
   );
 };
 

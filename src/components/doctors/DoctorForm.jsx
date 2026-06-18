@@ -25,9 +25,7 @@ const DoctorForm = ({ doctor, onSuccess, onCancel, specialties = [] }) => {
         await doctorService.create(formData);
       }
       onSuccess();
-    } catch (error) {
-      console.error('Error saving doctor:', error);
-      alert(error.response?.data?.message || 'Failed to save doctor');
+    } catch (error) { alert(error.response?.data?.message || 'Failed to save doctor');
     } finally {
       setLoading(false);
     }

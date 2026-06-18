@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, Stethoscope, LogIn } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Stethoscope, LogIn, ChevronDown, Copy, Check } from 'lucide-react';
 import Button from '../components/common/Button';
 import toast from 'react-hot-toast';
 
@@ -8,32 +8,77 @@ const Login = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showDemoCredentials, setShowDemoCredentials] = useState(false);
+  const [demoCredentials, setDemoCredentials] = useState([]);
+  const [copiedIndex, setCopiedIndex] = useState(null);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     rememberMe: false,
   });
 
+  // Fetch demo credentials from db.json
+  useEffect(() => {
+    const fetchDemoCredentials = async () => {
+      try {
+        const response = await fetch('/db.json');
+        const data = await response.json();
+        setDemoCredentials(data.demoCredentials || []);
+      } catch (error) {
+        // Fallback demo credentials if db.json is not available
+        setDemoCredentials([
+          { id: 1, role: 'Admin', email: 'admin@clinicare.com', password: 'admin123', name: 'Admin User' },
+          { id: 2, role: 'Doctor', email: 'doctor@clinicare.com', password: 'doctor123', name: 'Dr. John Smith' },
+          { id: 3, role: 'Receptionist', email: 'receptionist@clinicare.com', password: 'receptionist123', name: 'Sarah Johnson' },
+          { id: 4, role: 'Lab Technician', email: 'lab@clinicare.com', password: 'lab123', name: 'Mike Davis' },
+          { id: 5, role: 'Nurse', email: 'nurse@clinicare.com', password: 'nurse123', name: 'Emma Wilson' }
+        ]);
+      }
+    };
+    fetchDemoCredentials();
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     
-    // Simulate API call
+    // Check against demo credentials
+    const matchedCredential = demoCredentials.find(
+      cred => cred.email === formData.email && cred.password === formData.password
+    );
+
     setTimeout(() => {
-      if (formData.email === 'admin@clinicare.com' && formData.password === 'admin123') {
-        localStorage.setItem('token', 'dummy-token');
+      if (matchedCredential) {
+        localStorage.setItem('token', 'demo-token-' + matchedCredential.id);
         localStorage.setItem('user', JSON.stringify({ 
-          name: 'Admin User', 
-          role: 'admin',
-          email: formData.email 
+          name: matchedCredential.name, 
+          role: matchedCredential.role.toLowerCase(),
+          email: matchedCredential.email,
+          id: matchedCredential.id
         }));
-        toast.success('Login successful!');
+        toast.success(`Welcome, ${matchedCredential.name}!`);
         navigate('/');
       } else {
         toast.error('Invalid email or password');
       }
       setLoading(false);
-    }, 1000);
+    }, 800);
+  };
+
+  const handleUseDemoCredential = (credential) => {
+    setFormData({
+      ...formData,
+      email: credential.email,
+      password: credential.password
+    });
+    toast.success(`Demo credentials for ${credential.role} loaded`);
+  };
+
+  const copyToClipboard = (text, index) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    toast.success('Copied to clipboard');
+    setTimeout(() => setCopiedIndex(null), 2000);
   };
 
   return (
@@ -75,7 +120,7 @@ const Login = () => {
 
       {/* Right Side - Login Form */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md max-h-[90vh] overflow-y-auto">
           {/* Mobile Logo */}
           <div className="lg:hidden flex justify-center mb-8">
             <div className="flex items-center gap-2">
@@ -159,13 +204,73 @@ const Login = () => {
             </Button>
           </form>
 
-          {/* Demo Credentials */}
-          <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 text-center mb-2">Demo Credentials</p>
-            <div className="text-xs text-gray-400 text-center space-y-1">
-              <p>Email: admin@clinicare.com</p>
-              <p>Password: admin123</p>
-            </div>
+          {/* Demo Credentials Section */}
+          <div className="mt-8 border-t pt-6">
+            <button
+              type="button"
+              onClick={() => setShowDemoCredentials(!showDemoCredentials)}
+              className="w-full flex items-center justify-between p-4 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors"
+            >
+              <span className="text-sm font-medium text-blue-900">Demo Credentials</span>
+              <ChevronDown 
+                className={`w-4 h-4 text-blue-600 transition-transform ${showDemoCredentials ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {showDemoCredentials && (
+              <div className="mt-4 space-y-3">
+                {demoCredentials.map((credential, index) => (
+                  <div key={credential.id} className="p-3 bg-gray-50 rounded-lg border border-gray-200">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1">
+                        <p className="text-xs font-semibold text-gray-600 mb-1">
+                          {credential.role}
+                        </p>
+                        <p className="text-xs text-gray-700 font-mono">
+                          {credential.email}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(credential.email, `email-${index}`)}
+                        className="ml-2 p-1 hover:bg-gray-200 rounded"
+                        title="Copy email"
+                      >
+                        {copiedIndex === `email-${index}` ? (
+                          <Check className="w-3 h-3 text-green-600" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-gray-400" />
+                        )}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between mb-3">
+                      <p className="text-xs text-gray-700 font-mono">
+                        {credential.password}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(credential.password, `pwd-${index}`)}
+                        className="ml-2 p-1 hover:bg-gray-200 rounded"
+                        title="Copy password"
+                      >
+                        {copiedIndex === `pwd-${index}` ? (
+                          <Check className="w-3 h-3 text-green-600" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-gray-400" />
+                        )}
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUseDemoCredential(credential)}
+                      className="w-full text-xs py-2 px-3 bg-primary-100 hover:bg-primary-200 text-primary-700 rounded font-medium transition-colors"
+                    >
+                      Use This Credential
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

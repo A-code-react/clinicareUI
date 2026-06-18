@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { FileText, Plus, Search, Filter, Eye, Edit, Trash2, Printer, X, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Layout from '../components/layout/Layout';
 import { prescriptionService } from '../services/prescriptionService';
 import PrescriptionForm from '../components/prescriptions/PrescriptionForm';
 import PrescriptionDetails from '../components/prescriptions/PrescriptionDetails';
@@ -51,9 +52,7 @@ const Prescriptions = () => {
         setTotalPages(response.pagination?.pages || 1);
         setTotalPrescriptions(response.pagination?.total || 0);
       }
-    } catch (error) {
-      console.error('Error fetching prescriptions:', error);
-    } finally {
+    } catch (error) { } finally {
       setLoading(false);
     }
   }, [currentPage, pageSize, searchTerm, filterDoctor, sortField, sortOrder]);
@@ -65,9 +64,7 @@ const Prescriptions = () => {
       if (response.success) {
         setStats(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
+    } catch (error) { }
   };
 
   useEffect(() => {
@@ -189,8 +186,9 @@ const Prescriptions = () => {
   };
 
   return (
-    <div>
-      {/* Header */}
+   
+      <div>
+        {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Prescriptions</h1>
@@ -471,7 +469,7 @@ const Prescriptions = () => {
           </div>
         </div>
       )}
-    </div>
+      </div> 
   );
 };
 

@@ -38,9 +38,7 @@ const Doctors = () => {
         setTotalPages(response.pagination?.pages || 1);
         setTotalDoctors(response.pagination?.total || 0);
       }
-    } catch (error) {
-      console.error('Error fetching doctors:', error);
-      toast.error('Failed to load doctors');
+    } catch (error) { toast.error('Failed to load doctors');
     } finally {
       setLoading(false);
     }
@@ -53,9 +51,7 @@ const Doctors = () => {
       if (response.success) {
         setSpecialties(response.data);
       }
-    } catch (error) {
-      console.error('Error fetching specialties:', error);
-    }
+    } catch (error) { }
   };
 
   useEffect(() => {
