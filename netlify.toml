@@ -1,0 +1,51 @@
+# Netlify Configuration File
+
+[build]
+# Build command to create production build
+command = "npm run build"
+# Directory where build output is generated
+publish = "dist"
+# Directory for functions (if needed in future)
+functions = "netlify/functions"
+
+[build.environment]
+# Set Node version for build
+NODE_VERSION = "20"
+
+# Redirect all routes to index.html for React Router
+[[redirects]]
+from = "/*"
+to = "/index.html"
+status = 200
+
+# Headers for better security and caching
+[[headers]]
+for = "/*"
+[headers.values]
+X-Frame-Options = "SAMEORIGIN"
+X-Content-Type-Options = "nosniff"
+X-XSS-Protection = "1; mode=block"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Cache static assets for longer period
+[[headers]]
+for = "static/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+# Cache HTML files with revalidation
+[[headers]]
+for = "/*.html"
+[headers.values]
+Cache-Control = "public, max-age=3600, must-revalidate"
+
+# Cache JSON files
+[[headers]]
+for = "*.json"
+[headers.values]
+Cache-Control = "public, max-age=3600"
+
+# Environment variables (add these in Netlify dashboard)
+# VITE_API_URL - Your backend API URL
+# VITE_APP_NAME - Application name
+# VITE_VERSION - Application version
